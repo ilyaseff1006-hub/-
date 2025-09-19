@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>قصص 20 نبي — صفحة واحدة</title>
+  <style>
+    :root{
+      --sidebar-bg:#16306b;
+      --sidebar-accent:#1e40af;
+      --main-bg:#f3f6fb;
+      --card-bg:#ffffff;
+      --accent:#0ea5a4;
+      --text:#0b1220;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Noto Naskh Arabic", "Segoe UI", Arial, sans-serif;
+      display:flex;
+      height:100vh;
+      background:var(--main-bg);
+      color:var(--text);
+    }
+
+    /* القائمة الجانبية الصغيرة */
+    .sidebar{
+      width:170px;
+      background:var(--sidebar-bg);
+      color:#fff;
+      padding:12px;
+      overflow-y:auto;
+      position:sticky;
+      top:0;
+      height:100vh;
+    }
+    .sidebar h2{
+      margin:6px 0 12px;
+      font-size:16px;
+      text-align:center;
+      letter-spacing:0.5px;
+    }
+    .prophet {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:8px;
+      margin-bottom:8px;
+      border-radius:8px;
+      background:linear-gradient(135deg,var(--sidebar-accent),transparent);
+      cursor:pointer;
+      transition:transform .12s, background .12s;
+      font-size:13px;
+    }
+    .prophet:hover{ transform:translateY(-3px); }
+    .prophet .ico{ font-size:18px; width:28px; text-align:center }
+
+    /* زر إغلاق الشريط في الشاشات الصغيرة */
+    .toggleSidebar{
+      display:none;
+      background:rgba(255,255,255,0.06);
+      padding:6px;
+      border-radius:6px;
+      text-align:center;
+      margin-bottom:8px;
+      cursor:pointer;
+      font-size:13px;
+    }
+
+    /* مساحة المحتوى */
+    .container{
+      flex:1;
+      padding:20px;
+      overflow-y:auto;
+    }
+
+    /* صفحة القصة الكاملة (عرض مركزي كبير) */
+    .story-page{
+      display:none;
+      max-width:900px;
+      margin:20px auto;
+      background:var(--card-bg);
+      border-radius:12px;
+      box-shadow:0 8px 24px rgba(2,6,23,0.08);
+      padding:24px;
+    }
+    .story-page.active{ display:block }
+    .story-header{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin-bottom:12px;
+    }
+    .story-header .icon{
+      width:84px;
+      height:84px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      font-size:44px;
+      background:linear-gradient(180deg,#f0f9f9,#e6fcfb);
+      color:var(--accent);
+      box-shadow:0 6px 18px rgba(14,165,164,0.08);
+    }
+    .story-header h1{
+      margin:0;
+      font-size:28px;
+      color:var(--sidebar-accent);
+    }
+    .meta{
+      color:#475569;
+      font-size:14px;
+      margin-bottom:18px;
+    }
+    .story-text{
+      line-height:1.85;
+      font-size:16px;
+      color:var(--text);
+      text-align:justify;
+      white-space:pre-line;
+    }
+    .back {
+      display:inline-block;
+      margin-top:20px;
+      background:var(--sidebar-accent);
+      color:#fff;
+      padding:10px 14px;
+      border-radius:8px;
+      text-decoration:none;
+      cursor:pointer;
+    }
+
+    /* شاشة البداية (قائمة مصغّرة للعرض السريع) */
+    .intro{
+      max-width:900px;
+      margin:20px auto;
+      background:var(--card-bg);
+      border-radius:12px;
+      box-shadow:0 8px 24px rgba(2,6,23,0.06);
+      padding:18px;
+      color:#0b1220;
+    }
+    .intro h2{ margin:0 0 8px 0; }
+    .grid-preview{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+    .preview-card{
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      border-radius:10px;
+      padding:10px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.04);
+      cursor:pointer;
+    }
+    .preview-card .pico{font-size:22px}
+    .preview-card h3{margin:8px 0 4px 0;font-size:15px;color:var(--sidebar-accent)}
+    .preview-card p{margin:0;color:#475569;font-size:13px;line-height:1.5}
+
+    /* طباعة */
+    @media print{
+      .sidebar{display:none}
+      .back{display:none}
+      body{background:#fff}
+    }
+
+    /* استجابة للشاشات الصغيرة */
+    @media (max-width:820px){
+      .sidebar{ width:64px; padding:8px }
+      .sidebar h2{ display:none }
+      .prophet{ justify-content:center; padding:10px; font-size:11px }
+      .prophet span.name{ display:none }
+      .toggleSidebar{ display:block }
+      .container{ padding:12px }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="toggleSidebar" id="toggleSidebar" onclick="toggleSidebar()">☰</div>
+    <h2>الأنبياء</h2>
+
+    <!-- 20 نبي: أيقونة + اسم -->
+    <div class="prophet" onclick="openStory('adam')"><span class="ico">🌍</span><span class="name">آدم</span></div>
+    <div class="prophet" onclick="openStory('idris')"><span class="ico">📖</span><span class="name">إدريس</span></div>
+    <div class="prophet" onclick="openStory('nuh')"><span class="ico">⛵</span><span class="name">نوح</span></div>
+    <div class="prophet" onclick="openStory('hud')"><span class="ico">🌪️</span><span class="name">هود</span></div>
+    <div class="prophet" onclick="openStory('salih')"><span class="ico">🐪</span><span class="name">صالح</span></div>
+    <div class="prophet" onclick="openStory('ibrahim')"><span class="ico">🔥</span><span class="name">إبراهيم</span></div>
+    <div class="prophet" onclick="openStory('ismail')"><span class="ico">🕋</span><span class="name">إسماعيل</span></div>
+    <div class="prophet" onclick="openStory('ishaq')"><span class="ico">🌾</span><span class="name">إسحاق</span></div>
+    <div class="prophet" onclick="openStory('yaqub')"><span class="ico">👨‍👦</span><span class="name">يعقوب</span></div>
+    <div class="prophet" onclick="openStory('yusuf')"><span class="ico">🌙</span><span class="name">يوسف</span></div>
+    <div class="prophet" onclick="openStory('ayub')"><span class="ico">🤲</span><span class="name">أيوب</span></div>
+    <div class="prophet" onclick="openStory('shuayb')"><span class="ico">⚖️</span><span class="name">شعيب</span></div>
+    <div class="prophet" onclick="openStory('musa')"><span class="ico">📜</span><span class="name">موسى</span></div>
+    <div class="prophet" onclick="openStory('harun')"><span class="ico">🕊️</span><span class="name">هارون</span></div>
+    <div class="prophet" onclick="openStory('dawud')"><span class="ico">🎶</span><span class="name">داوود</span></div>
+    <div class="prophet" onclick="openStory('sulaiman')"><span class="ico">👑</span><span class="name">سليمان</span></div>
+    <div class="prophet" onclick="openStory('ilyas')"><span class="ico">🌿</span><span class="name">إلياس</span></div>
+    <div class="prophet" onclick="openStory('alyasa')"><span class="ico">💧</span><span class="name">اليسع</span></div>
+    <div class="prophet" onclick="openStory('yunus')"><span class="ico">🐋</span><span class="name">يونس</span></div>
+    <div class="prophet" onclick="openStory('zakariya')"><span class="ico">🌹</span><span class="name">زكريا</span></div>
+    <div class="prophet" onclick="openStory('yahya')"><span class="ico">🕯️</span><span class="name">يحيى</span></div>
+
+  </aside>
+
+  <main class="container">
+    <!-- مقدمة/اختصار للعرض السريع -->
+    <section class="intro" id="intro">
+      <h2>مرحبًا — اختر نبيًا لعرض قصته الكاملة</h2>
+      <p>هذه الصفحة تحتوي على قصص مفصّلة لعشرين نبيًا بصيغة مبسطة ومحترمة. اضغط على اسم النبي في الشريط الجانبي لفتح قصته الكاملة بعرض مركزي مناسب للقراءة.</p>
+
+      <div class="grid-preview" id="gridPreview">
+        <!-- بطاقات معاينة سريعة -->
+        <div class="preview-card" onclick="openStory('adam')"><div class="pico">🌍</div><h3>آدم</h3><p>أول البشر، ونقطة بداية قصة الإنسان على الأرض — اضغط لقراءة القصة الكاملة.</p></div>
+        <div class="preview-card" onclick="openStory('nuh')"><div class="pico">⛵</div><h3>نوح</h3><p>دعا قومه وطُلب منه بناء السفينة؛ قصة مشهورة عن الصبر والنجاة.</p></div>
+        <div class="preview-card" onclick="openStory('ibrahim')"><div class="pico">🔥</div><h3>إبراهيم</h3><p>نبي التوحيد، قصصه مليئة بالاختبارات والإيمان والحِكمة.</p></div>
+        <div class="preview-card" onclick="openStory('musa')"><div class="pico">📜</div><h3>موسى</h3><p>قائد ومُرسل، قصصه مع فرعون من أطول القصص في الكتب السماوية.</p></div>
+      </div>
+    </section>
+
+    <!-- صفحة قصة كل نبي (مفصّلة) -->
+    <!-- 1 آدم -->
+    <article id="adam" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌍</div>
+        <div>
+          <h1>آدم عليه السلام</h1>
+          <div class="meta">أول إنسان وأول نبي — أصل البشرية وبداية اختبار الحياة على الأرض</div>
+        </div>
+      </div>
+      <div class="story-text">
+        وُصِف آدم عليه السلام في النصوص السماوية بأنه أول إنسان خلقه الله بيده من طين ثم نفخ فيه من روحه. خُلق ليكون خليفةً على الأرض، وقد علّمه الله الأسماء وكلّ معارفٍ أساسية، فصار أصل الفهم البشري الأول. سُكن آدم وزوجته حواء الجنة، لكنهما ابتُليا بإعطاء الشيطان مجالًا للوسوسة، فاقتُرِف منهما المعصية فأُمر كلاهما بالهبوط إلى الأرض حيث تبدأ حياة البشر بمسؤولياتها وعبادتها. بعد الهبوط، بدأ آدم في تبليغ ذريته عن الله، وعلّمهم كيف يعيشون ويتوبون ويطلبون المغفرة، فكان نموذجًا للتوبة والاعتبار. قصته تُعلّم أن الخطأ ممكن ولكن باب التوبة دائم، وأن العلم الذي وهبه الله للإنسان واجبٌ أن يُستخدم للحياة الصالحة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 2 إدريس -->
+    <article id="idris" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">📖</div>
+        <div>
+          <h1>إدريس عليه السلام</h1>
+          <div class="meta">من السابقين إلى الطاعة والعلم؛ ذُكر بالفضيلة والحكمة</div>
+        </div>
+      </div>
+      <div class="story-text">
+        ذُكر إدريس عليه السلام بين العلماء والزهاد، وقد نال مكانة الرفعة لورعه وعلمه. تشير النصوص إلى أنه كان إنسانًا مجدًا في العبادة ومتقدماً في العلم والممارسة، وقد كُرم من الله برفع درجته إن كان ذلك في الدنيا أو في الآخرة بحسب المصادر. يُروى عنه أنه علّم الناس أصول الحكمة والأخلاق، وبُنيت حوله أمثلة للصلاح والتقوى. شخصيته تُعطي درسًا في أن العلم المتصل بالتقوى والورع يثمر فائدةً عظيمةً للمجتمع، وأن التواضع مع الفضل خلقٌ مطلوب.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 3 نوح -->
+    <article id="nuh" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">⛵</div>
+        <div>
+          <h1>نوح عليه السلام</h1>
+          <div class="meta">الداعي الطويل وصاحب السفينة — مثال في الصبر والتحمّل</div>
+        </div>
+      </div>
+      <div class="story-text">
+        أُرسل نوح عليه السلام إلى قوم كانوا في ضلال وعبادة أصنام، فجاهد بدعوته لمدة طويلة جدًا — تُذكر النصوص أنه دعاهم قرونًا وأنفق حياته كلها في البلاغ. كثيرًا ما واجه السخرية والاضطهاد والرفض من بيئته، ومع ذلك ظل صامدًا يبني السفينة بأمر الله رغم استهزاء الناس. عندما اكتمل الإنذار ورفض الكافرين العودة، أوحى الله إلى نوح ببناء السفينة التي حملت المؤمنين ومن الزوجين اثنين، ثم جاء الطوفان وصار فصلًا دراماتيكيًا بين نجاة المؤمنين وعقاب المكذبين. بعد القيامة، أصبح نوح نموذجًا لصبر الداعية واحتساب الأجر، وتُستخلص من قصته دروس في ثبات الإيمان والمثابرة على الحق رغم المصاعب.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 4 هود -->
+    <article id="hud" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌪️</div>
+        <div>
+          <h1>هود عليه السلام</h1>
+          <div class="meta">نبي إلى عاد — حنان على الهداية وحزم في الإنذار</div>
+        </div>
+      </div>
+      <div class="story-text">
+        هود عليه السلام أُرسل إلى قوم عاد الذين امتازوا بالبناء والقوة ولكن كانوا في غاية الكبر والظلم وعبادة الأصنام. دعاهم هود للتواضع وترك الطغيان والعودة إلى توحيد الله، محذرًا من مغبة التكبر والاستعلاء على الناس. استمرت معارضة القوم وتمادوا في عنادهم، فابتُليت عاد برياح شديدة وضربات كانت سببًا في هلاكهم كعبرة قاسية لمن يعاند الإرشاد. قصته تظهر أن القوة المادية ليست ضمانًا للنجاة إذا كانت مصحوبة بالظلم، وأن النصيحة الصادقة قد لا تلقى قبولًا لكن الأثر الحقيقي يكمن في الصبر على الدعوة والعمل بالآداب.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 5 صالح -->
+    <article id="salih" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🐪</div>
+        <div>
+          <h1>صالح عليه السلام</h1>
+          <div class="meta">نبي ثمود والناقة المعجزة — دعوة للعدل والالتزام بآيات الله</div>
+        </div>
+      </div>
+      <div class="story-text">
+        أُرسل صالح إلى قوم ثمود الذين عُرفوا ببناء مساكنهم في الجبال ونحتهم للصخر، لكنهم انحرفوا عن عبادة الله واستمروا في الظلم. طلبوا آيةً من الله فأخرج لهم الله ناقة خارجة من الصخرة كآية واضحة على قدرته، وطلب منهم أن يتركوا الناقة تأكل من الأرض وأن لا يؤذوها. بالرغم من المعجزة، أصر بعض القوم على معاداتها، فقاموا بعقر الناقة فأعرضت عنهم رحمة الله فجاءت الصيحة بالعقاب. هذه القصة تذكرنا بجدية التعامل مع الآيات والامتثال لأوامر الله، وأن المعجزات قد تأتي لتحمل عبرة، لكن القلوب العنيدة لا تتوب بسهولة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 6 إبراهيم -->
+    <article id="ibrahim" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🔥</div>
+        <div>
+          <h1>إبراهيم عليه السلام</h1>
+          <div class="meta">خليل الله ومثال التوحيد والاختبار — والمهندس الروحي لأمة التوحيد</div>
+        </div>
+      </div>
+      <div class="story-text">
+        إبراهيم عليه السلام شخصية محورية في التوريث الديني؛ دعا قومه إلى عبادة الله وحده ورفض شتى أشكال الشرك وعبادة الأصنام. قصته مع الأصنام التي كسرها دليل على رفضه للباطل وبشهادة على قوة الحجة عندما واجه الناس بعقل وقلب. من أبرز محطاته تبريكه في النار التي أُلقي بها من قبل قومه فحولها الله بردًا وسلامًا، وتجربته الكبرى حين طُلب منه أن يضحي بابنه — اختبار ثقة كاملاً رحّب به بطاعة مطلقة حتى أفاض الله الرحمة وبدل الذبح بكبش كبير. بنى الكعبة مع ابنه إسماعيل لتكون قبلةً ومرآةً لدعوة التوحيد، وترك آثارًا دينية واجتماعية عظيمة تمتد عبر الأجيال.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 7 إسماعيل -->
+    <article id="ismail" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🕋</div>
+        <div>
+          <h1>إسماعيل عليه السلام</h1>
+          <div class="meta">ابن إبراهيم وشريك في بناء الكعبة — نموذج الطاعة والصبر</div>
+        </div>
+      </div>
+      <div class="story-text">
+        إسماعيل ابن إبراهيم الذي شارك والده في محطات هامة كإقامة قواعد البيت الحرام، ويُعرف بصبره ووفائه واتباعه لأمر الله. قصته مع اختبار الذبح تُظهر استعداد يولد في نفسٍ راسخة للطاعة والفداء في سبيل الله، وقد كانت هذه اللحظات أساسية في ترسيخ معنى التفاني والطاعة لله. عاش إسماعيل حياة تقوم على الإخلاص والعمل وقدم نموذجًا في بر الوالدين والعيش البسيط والصدقة، ومن نسله تتابعت أمم كثيرة استمرت بالدعوة والتوحيد.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 8 إسحاق -->
+    <article id="ishaq" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌾</div>
+        <div>
+          <h1>إسحاق عليه السلام</h1>
+          <div class="meta">ابن إبراهيم المبارك — استمرار الوعد والبركة</div>
+        </div>
+      </div>
+      <div class="story-text">
+        وُلد إسحاق لوالديه إبراهيم وسارة بعد بُراءٍ وبركة إلهية، وكان علامةً على استمرار وعد الله بالذرية الصالحة. عاش حياة تتسم بالثبات والامتثال لتعاليم ربه، ونُقشت سيرته كمثالٍ في الاستقامة وبناء أسرة ملتزمة بالقيم. من ذريته وُلدت أُسَرٌ حملت رسالة التوحيد وُوظفت لخدمة المجتمع وإيصال رسالات سماوية لاحقة. اسمه مرتبط باستمرارية خطة الله في التاريخ، حيث تكون الأجيال التالية ممن تحمل أمانة الرسالة وتورث الأخلاق الصالحة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 9 يعقوب -->
+    <article id="yaqub" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">👨‍👦</div>
+        <div>
+          <h1>يعقوب عليه السلام</h1>
+          <div class="meta">إسرائيل وأبو الأسباط — نموذج الحب الأبوي والصبر</div>
+        </div>
+      </div>
+      <div class="story-text">
+        يعقوب عليه السلام الذي سُمي إسرائيل، عرف بحبه الشديد لابنه يوسف وصبره على فراقه وابتلاءاته. تعرضت أسرته لسلسلة من الأحداث المؤلمة، لكن يعقوب ظل متمسكًا بإيمانه وصبره وهو يعلم أولاده القيم والأخلاق. كانت مواقفه في الحزن والصبر درسًا للثبات على الدين والحكمة في تربية النسل، وقد رأى النتيجة في نهاية المطاف حين اجتمع بيوسف وأهله بعد محطات ابتلاء طويلة. تُذكر سيرته كمثال على أن المحن قد تكون طريقًا لتقوية الإيمان والتمسك بالرجاء بالله.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 10 يوسف -->
+    <article id="yusuf" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌙</div>
+        <div>
+          <h1>يوسف عليه السلام</h1>
+          <div class="meta">قصة مصر والمغفرة — حكمة، رؤية، وصبر على المكائد</div>
+        </div>
+      </div>
+      <div class="story-text">
+        قصة يوسف عليه السلام من أشهر القصص لاحتوائها على عناصر درامية وإنسانية؛ فعندما حاول إخوته التخلص منه من حسدٍ وطمعٍ ألقوه في البئر وبيع كعبد في سوقٍ بعيد. رغم الظلم، ظل يوسف متمسكًا بالأخلاق وحافظًا على نقاء النفس وفضائل العفة عندما اعترضته الفتنة في بيت العزيز. سجنه ظلمًا لكنه لم يفقد الأمل أو يتخلَّ عن حلم البراءة، ثم أعطته الحياة فرصة ليُظهر حنكته وفطنته في تفسير الرؤى، مما قاده لأن يصبح مسؤولًا كبيرًا في مصر وأن ينقذها من مجاعةٍ مدمرة. القصة تبرز مواضيع الصبر، الرحمة، قدرة الله على تبديل الحال، وأهمية التسامح عند فرصة الصلح مع من أساء.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 11 أيوب -->
+    <article id="ayub" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🤲</div>
+        <div>
+          <h1>أيوب عليه السلام</h1>
+          <div class="meta">رمز الصبر والابتلاء — مثال في الاحتساب عند المصائب</div>
+        </div>
+      </div>
+      <div class="story-text">
+        ابتلي أيوب عليه السلام بفقدان ماله وولده وصحته، فواجه امتحانًا شديدًا في الصبر والرضا. بدلًا من اليأس، ظل أيوب يدعو الله ويصبر محتسبًا، معبرًا عن إيمانه العميق بأن المصائب اختبار وأن الفرج قريب. في نهاية المطاف استجاب الله دعاءه ورُدَّ إليه الصحة والمال والأهل، مما جعل قصته درسًا خالدًا في الصبر والاعتماد على الله. تُعلّمنا سيرته أن الصبر على البلاء مع الرجاء والعمل الصالح هو طريق البلاغ إلى رحمة الله.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 12 شعيب -->
+    <article id="shuayb" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">⚖️</div>
+        <div>
+          <h1>شعيب عليه السلام</h1>
+          <div class="meta">داعٍ إلى العدل والأمانة — صاحب موعظة الاعتدال في التجارة</div>
+        </div>
+      </div>
+      <div class="story-text">
+        أُرسل شعيب إلى أهل مدين وأصحاب الأيكة فشهد عليهم بطلب العدل في الكيل والميزان والصدق في المعاملات. كانت مشكلتهم في الغش والفساد التجاري، فهذّب شعيب أخلاقهم ودعاهم إلى التجارة النظيفة والالتزام بالحقوق. لم يلقَ قبولاً لدى كثيرين، فواجه معارضة شديدة، وفي النهاية أتىهم عذابٌ كان عبرة للقوم الظالمين. تبرز رسالته أهمية العدالة الاجتماعية والاقتصادية وأن الدين لا يقتصر على العبادة بل يشمل السلوك والعدل مع الناس.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 13 موسى -->
+    <article id="musa" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">📜</div>
+        <div>
+          <h1>موسى عليه السلام</h1>
+          <div class="meta">قائد ومحرر — كليم الله وصاحب التوراة</div>
+        </div>
+      </div>
+      <div class="story-text">
+        مولد موسى ونشأته في ظل قصر فرعون، ثم هروبه ولقاؤه بالله على طور سيناء، هي محطات دراماتيكية في قصة خلاص شعب. أُرسِل بمهمة تحرير بني إسرائيل من عبودية فرعون، وترافق ذلك مع معجزات كالعصا واليد البيضاء وانشقاق البحر لتجسيد قدرة الله ودعم رسوله. بعد الخروج من مصر تسلم موسى التوراة على اللوح، وأُوكلت إليه مهمة التشريع والقيادة الروحية والقضائية لشعبه. واجه تحديات داخلية وخارجية كثيرة، لكن رسالته كانت محورية في تشكيل تاريخ الأديان والأنظمة التشريعية الروحية.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 14 هارون -->
+    <article id="harun" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🕊️</div>
+        <div>
+          <h1>هارون عليه السلام</h1>
+          <div class="meta">أخ موسى ونائبٌ وسياسي داعم</div>
+        </div>
+      </div>
+      <div class="story-text">
+        هارون كان شريكًا لموسى في البلاغ، وتمتع بالفصاحة والقدرة على التواصل مع الناس، فكان معاونًا مهمًا في الخطاب العام وإدارة شؤون الدعوة. تولى أدوارًا قيادية أثناء غياب موسى وواجه مهمة تهدئة النفوس والإبقاء على رسالة التوحيد وسط أمواج التيه والفتن. دوره يذكرنا بأهمية التعاون بين القائد والمساعد، وأن الأدوار المتنوعة في الدعوة تتكامل لتطبيق الهدف العام.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 15 داوود -->
+    <article id="dawud" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🎶</div>
+        <div>
+          <h1>داوود عليه السلام</h1>
+          <div class="meta">ملك ونبي وصاحب الزبور — عدل وشجاعة وفن</div>
+        </div>
+      </div>
+      <div class="story-text">
+        داوود نال ملكًا وحكمًا، وكان رجلاً ذا قلبٍ رحيم وصوتٍ يسبّح به الجبال والطير كما تذكر النصوص. عُرف بعدله في القضاء وشجاعته في المواقف التي تتطلب قيماً وطنية، كما أعطاه الله الزبور ليكون منهجًا في العبادة والتسبيح. قصص داوود تعلم أن الحكم بالعدل وإقامة الحق هما الأساس لنجاح الأمة وازدهارها، وأن القوة مع الرحمة تُنتج حكامًا ناجحين.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 16 سليمان -->
+    <article id="sulaiman" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">👑</div>
+        <div>
+          <h1>سليمان عليه السلام</h1>
+          <div class="meta">ملك حكيم — علمه الله ألسنة الطير والجنَّ وسخر له الريح</div>
+        </div>
+      </div>
+      <div class="story-text">
+        ورث سليمان ملكه عن أبِه داوود، وكان من أنجب الملوك حكمًا وعدلاً. منحة الله له فهم لغة الطير والجنَّ واستعمال الريح في مصالح بلده تُظهر امتيازًا خارقًا لخدمة الحق والناس. قصص سليمان مع بلقيس وخدمه تُبيّن ذكاءه وديبلوماسيته وإدارته للحكم بصورة راقية. دروسه مرتبطة بالإدارة الحكيمة، وموازنة القوة مع الرشد، والإنفاق الحكيم في مصالح الأمة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 17 إلياس -->
+    <article id="ilyas" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌿</div>
+        <div>
+          <h1>إلياس عليه السلام</h1>
+          <div class="meta">داعٍ إلى التوحيد في وجه الشرك</div>
+        </div>
+      </div>
+      <div class="story-text">
+        إلياس دعا قومه إلى عبادة الله وحده وترك عبادة الأصنام، وكان موقفه شجاعًا أمام ثقافات التعددية الآثمة آنذاك. كثيرًا ما واجه معارضة لكن استمر في البلاغ بأدب وحزم، مؤكدًا على أن التوحيد أساس السلوك الصالح. قصته تحث على التمسك بالحق حتى وإن قلّ من يدعمه، وعلى تفضيل الهداية للأجيال القادمة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 18 اليسع -->
+    <article id="alyasa" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">💧</div>
+        <div>
+          <h1>اليسع عليه السلام</h1>
+          <div class="meta">نبي مُكمِّل في سلسلة أنبياء بني إسرائيل</div>
+        </div>
+      </div>
+      <div class="story-text">
+        اليسع جاء بعد إلياس ليكمل رسالة الهداية بين بني إسرائيل، مواصلًا دعوة الإصلاح الأخلاقي والعودة إلى الله. لم تُذكر تفاصيله بكثرة، لكن دوره المؤسسي في المحافظة على السنن الصالحة واليقظة المجتمعية كان مهمًا. يمثل في تقاليد السرد الديني الحضارة المستمرة للرسالات وصون المكتسب الروحي للأمة.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 19 يونس -->
+    <article id="yunus" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🐋</div>
+        <div>
+          <h1>يونس عليه السلام</h1>
+          <div class="meta">ذو النون — قصة الحُبْ إلى الله والرجوع من الخطأ</div>
+        </div>
+      </div>
+      <div class="story-text">
+        يونس عليه السلام خرج عن قومه قبل إذن الله، فابتلعه الحوت الذي كان وسيلة إنقاذٍ ومكانًا للتوبة، ويظلّ في الظلمات يدعو بقلبٍ مكسور: «لا إله إلا أنت سبحانك إني كنت من الظالمين». هذا النداء قصيدةٌ في التوبة والاعتراف بالخطأ واللجوء إلى رحمة الله، فاستجاب الله وأنقذه. عاد يونس إلى قومه ليكمل تبليغ الرسالة، فآمن كثير منهم. قصته تظهر أن الخطأ البشري ممكن أن يُصحّح بالتوبة الخالصة والعودة إلى الحق.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+    <!-- 20 زكريا ويحيى مجمعان -->
+    <article id="zakariya" class="story-page" aria-hidden="true">
+      <div class="story-header">
+        <div class="icon">🌹</div>
+        <div>
+          <h1>زكريا ويحيى عليهما السلام</h1>
+          <div class="meta">زكريا دعا وُبُشر بطفل رغم كِبر السّن — يحيى مثال الورع والتقوى</div>
+        </div>
+      </div>
+      <div class="story-text">
+        زكريا عليه السلام كان رجلاً صالحًا وكاهنًا ضمن قومه، دعا الله بخشوعٍ للذرية، فبُشر بولدٍ يكون علامة بركة واستقامة. ولِد يحيى الذي تربى في تقوى وزهد، وكان مثالًا في الطهارة والصدق وتسليط النور على قومه. تروي السرديات كيف واصلت هذه السلالة حمل رسالة النور والهداية، وكيف أن الدعاء والرجاء والالتزام بالله يثمرون بركات من نوع يغير مسار أناس وأمم. يحيى أيضًا يمثل التضحية في سبيل الحق والثبات حتى النهاية.
+      </div>
+      <a class="back" onclick="goHome()">⬅️ العودة</a>
+    </article>
+
+  </main>
+
+  <script>
+    // فتح قصة وتعطيل مقدمة
+    function openStory(id){
+      // إخفاء المقدمة
+      document.getElementById('intro').style.display = 'none';
+      // إظهار العنصر المطلوب وإخفاء الآخرين
+      document.querySelectorAll('.story-page').forEach(p => {
+        if(p.id === id){
+          p.classList.add('active');
+          p.setAttribute('aria-hidden','false');
+          // سحب للعرض
+          p.scrollIntoView({behavior:'smooth', block:'center'});
+        } else {
+          p.classList.remove('active');
+          p.setAttribute('aria-hidden','true');
+        }
+      });
+      // على شاشات صغيرة - إخفاء الشريط لتحسين القراءة
+      if(window.innerWidth < 820){
+        document.getElementById('sidebar').style.display = 'none';
+      }
+    }
+
+    // زر العودة إلى الصفحة الرئيسية (المقدمة)
+    function goHome(){
+      // عرض المقدمة وإخفاء كل القصص
+      document.getElementById('intro').style.display = '';
+      document.querySelectorAll('.story-page').forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-hidden','true');
+      });
+      // إظهار الشريط الجانبي
+      if(window.innerWidth < 820){
+        document.getElementById('sidebar').style.display = '';
+      }
+      // سحب المقدمة للعرض
+      document.getElementById('intro').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    // تبديل شريط في الأجهزة الصغيرة
+    function toggleSidebar(){
+      const sb = document.getElementById('sidebar');
+      sb.style.display = sb.style.display === 'none' ? '' : 'none';
+    }
+
+    // دعم مفاتيح الرجوع: مفتاح Escape يذهب للصفحة الرئيسية
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') goHome();
+    });
+
+    // تحجيم تليّن: عند تغيير حجم نافذة، إن كانت كبيرة أعد إظهار الشريط
+    window.addEventListener('resize', () => {
+      if(window.innerWidth >= 820){
+        document.getElementById('sidebar').style.display = '';
+      }
+    });
+  </script>
+</body>
+</html>
